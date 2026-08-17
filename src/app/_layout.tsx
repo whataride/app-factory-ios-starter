@@ -14,6 +14,8 @@ import { hydrateAuth } from '@/features/auth/use-auth-store';
 
 import { APIProvider } from '@/lib/api';
 import { loadSelectedTheme } from '@/lib/hooks/use-selected-theme';
+import { configurePurchases } from '@/lib/revenuecat/client';
+import { useSupabaseAuthSync } from '@/lib/supabase/auth';
 // Import  global CSS file
 import '../global.css';
 
@@ -26,6 +28,9 @@ export const unstable_settings = {
 
 hydrateAuth();
 loadSelectedTheme();
+// Anonymous mode by default — call Purchases.logIn(userId) after sign-in (see
+// src/lib/revenuecat/client.ts) if you want purchases tied to a specific account.
+configurePurchases();
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 // Set the animation options. This is optional.
@@ -65,6 +70,7 @@ function Providers({
   onLayout: ViewProps['onLayout'];
 }) {
   const theme = useThemeConfig();
+  useSupabaseAuthSync();
   return (
     <GestureHandlerRootView
       onLayout={onLayout}
