@@ -12,6 +12,94 @@
 
 > Welcome to the Obytes Mobile Tribe's Expo / React Native Starter Kit!
 
+---
+
+## 🏠 This is a house fork
+
+Upstream is [obytes/react-native-template-obytes](https://github.com/obytes/react-native-template-obytes).
+This fork adds two things upstream deliberately leaves provider-agnostic, plus a Claude
+Code command that builds whole products on top of the result.
+
+**Added on top of upstream:**
+
+- **Supabase Auth** — `src/lib/supabase/` (client, MMKV storage adapter, and a
+  `useSupabaseAuthSync` bridge into the template's existing `useAuthStore`).
+- **RevenueCat IAP** — `src/lib/revenuecat/` (`configurePurchases`, `useCustomerInfo`,
+  `useOfferings`, `usePurchasePackage`), called from `src/app/_layout.tsx`. No-ops when a
+  product doesn't monetize.
+- **`/ios-factory`** — [.claude/commands/ios-factory.md](.claude/commands/ios-factory.md),
+  a Claude Code slash command that takes a product spec and builds it one milestone at a
+  time, running each milestone in the local iOS Simulator before calling it done.
+
+Auth and IAP are **already wired**. Rebuilding either in a product is the one thing the
+factory command treats as a hard failure.
+
+### Branches
+
+| Branch | What it is |
+|---|---|
+| `main` (default) | This fork. Clone this to start a new app. |
+| `master` | An untouched mirror of upstream, kept clean so `git log master..main` shows exactly what's ours and upstream syncs stay easy. |
+
+To pull upstream changes in: `git fetch upstream && git checkout master && git merge --ff-only upstream/master && git checkout main && git merge master`.
+
+## 🆕 Starting a new app
+
+```sh
+git clone --depth 1 https://github.com/whataride/app-factory-ios-starter.git my-new-app
+cd my-new-app
+rm -rf .git && git init && git add -A && git commit -m "chore: instantiate starter kit"
+pnpm install
+```
+
+Stripping `.git` makes the product its own repo with a one-commit history rather than a
+fork carrying the template's log. You give up the ability to `git pull` later template
+improvements into that product — a deliberate trade for a clean start.
+
+Then write the product spec and hand it to the factory:
+
+```sh
+cp app-seed.template.md app-seed.md   # or app-seed.example.md for a filled-in one
+$EDITOR app-seed.md                   # every <placeholder> must go
+claude                                # start Claude Code from my-new-app/
+```
+
+```
+> /ios-factory M1
+```
+
+`/ios-factory M1` plans that milestone, designs its screens, implements each issue on its
+own branch behind a code-review subagent, QAs it, **builds and launches it on the iOS
+Simulator**, and then puts a screenshot in front of a product-owner subagent that returns
+APPROVE or REJECT. On approval it tags `milestone-M1` and stops. Run `/ios-factory M2` for
+the next one, whenever you like — state lives in `STATUS.md`, so a fresh session picks up
+where the last one died.
+
+Building an app by hand instead? Ignore all of the above and read
+[README-project.md](README-project.md) — the kit is a perfectly ordinary Expo template.
+
+### The seed
+
+| File | |
+|---|---|
+| [app-seed.template.md](app-seed.template.md) | The blank. Every `<placeholder>` must be filled or preflight hard-fails. |
+| [app-seed.example.md](app-seed.example.md) | A real filled-in spec (a habit tracker with a RevenueCat paywall), if you'd rather edit than compose. |
+
+The one rule worth internalising when writing milestones: **M1 must be the smallest thing
+that is a running app**, never a foundation layer. A model left to plan freely will always
+propose "set up the architecture" first, and then nothing runs until M3.
+
+### What it can't verify
+
+The simulator run proves the app builds, installs, launches, and is still alive eight
+seconds later — which catches the failures that actually happen (a missing env var, a
+native module that won't link, a crash on first render). It cannot complete a real
+purchase: StoreKit sandbox needs App Store Connect products or a local StoreKit config,
+so a paywall is verified as *rendering*, not as *transacting*. Nothing in this kit does
+EAS Build, TestFlight, or App Store submission.
+
+---
+
 ## 🚀 Motivation
 
 Our goal with this starter kit was to streamline the process of building React Native apps, both for our own team and for our clients. We wanted to create a resource that would allow us to create high-quality apps faster and with less effort, while ensuring that all of our projects adhere to the same code standards and architectural principles.
